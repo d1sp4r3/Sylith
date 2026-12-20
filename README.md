@@ -17,12 +17,12 @@
     }
   },
   "ServerScriptService": {
-    "SylithServer": { "$path": "vendor/Sylith/server" }
+    "SylithServer": { "$path": "vendor/Sylith/src/server" }
   }
 }
 ```
 
-[Точка входа](src/init.luau) содержит общий код и клиентскую репликацию. Для серверной репликации нужен отдельный узел `ServerScriptService.SylithServer`. Сервер находит общий модуль по `ReplicatedStorage.Packages.Sylith`. Исходные папки игровых компонентов можно называть и размещать произвольно.
+[Точка входа](src/shared/init.luau) берёт общие модули из `src/shared`. Rojo добавляет к ней адаптер из `src/client`, который загружается на клиенте при вызове `Sylith.Start()`. Серверные модули из `src/server` монтируются отдельно. Для серверной репликации нужен отдельный узел `ServerScriptService.SylithServer`. Сервер находит общий модуль по `ReplicatedStorage.Packages.Sylith`. Исходные папки игровых компонентов можно называть и размещать произвольно.
 
 ```lua
 --!strict
@@ -190,7 +190,7 @@ assert(stamina.State.Current() == 75, "Unexpected balance")
 
 ## Контракт компонента
 
-[Sylith](src/init.luau) → [Component](src/Component.luau) → [makeBind](src/makeBind.luau) → [Entity](src/Entity.luau).
+[Sylith](src/shared/init.luau) → [Component](src/shared/Component.luau) → [makeBind](src/shared/makeBind.luau) → [Entity](src/shared/Entity.luau).
 
 | Значение | Как получить | Назначение |
 | --- | --- | --- |
@@ -209,9 +209,9 @@ assert(stamina.State.Current() == 75, "Unexpected balance")
 
 ### Загрузка
 
-Вызови `Sylith.Start(...)` в стартовом скрипте каждой стороны. Передавай папки с определениями этой стороны и общими определениями либо готовые ModuleScript. [ComponentLoader](src/ComponentLoader.luau) ищет потомков с именами на `Component`. Явно переданный ModuleScript проверяется независимо от суффикса. Шаблон и вспомогательные модули не должны случайно попасть под этот фильтр.
+Вызови `Sylith.Start(...)` в стартовом скрипте каждой стороны. Передавай папки с определениями этой стороны и общими определениями либо готовые ModuleScript. [ComponentLoader](src/shared/ComponentLoader.luau) ищет потомков с именами на `Component`. Явно переданный ModuleScript проверяется независимо от суффикса. Шаблон и вспомогательные модули не должны случайно попасть под этот фильтр.
 
-Повторный Start допускает новые корни. Клиентская репликация запускается один раз. [ComponentRegistry](src/ComponentRegistry.luau) доступен через `Sylith.ComponentRegistry` с методами `Register`, `Get`, `Has`, `GetAll` через точку. Повторная регистрация другого определения под тем же именем вызывает ошибку.
+Повторный Start допускает новые корни. Клиентская репликация запускается один раз. [ComponentRegistry](src/shared/ComponentRegistry.luau) доступен через `Sylith.ComponentRegistry` с методами `Register`, `Get`, `Has`, `GetAll` через точку. Повторная регистрация другого определения под тем же именем вызывает ошибку.
 
 ## Зависимости и ключи
 
@@ -252,7 +252,7 @@ assert(entity:HasComponent(Stamina), "Removed the other pool")
 
 ## Состояние
 
-[State](src/State.luau) предоставляет доступ к данным через вызываемые поля. `Props` — начальные параметры. Изменение таблицы Props после создания не публикуется. Вложенные таблицы из вызова поля заморожены.
+[State](src/shared/State.luau) предоставляет доступ к данным через вызываемые поля. `Props` — начальные параметры. Изменение таблицы Props после создания не публикуется. Вложенные таблицы из вызова поля заморожены.
 
 | Вызов | Результат |
 | --- | --- |
@@ -272,7 +272,7 @@ assert(entity:HasComponent(Stamina), "Removed the other pool")
 
 ## Мир и Entity
 
-См. [World](src/World.luau), [Entity](src/Entity.luau) и [индекс](src/EntityComponentIndex.luau). Функции Sylith вызываются через точку, методы мира и сущности через двоеточие.
+См. [World](src/shared/World.luau), [Entity](src/shared/Entity.luau) и [индекс](src/shared/EntityComponentIndex.luau). Функции Sylith вызываются через точку, методы мира и сущности через двоеточие.
 
 | Вызов | Поведение |
 | --- | --- |
@@ -301,13 +301,13 @@ assert(entity:HasComponent(Stamina), "Removed the other pool")
 
 Entity может существовать без физического объекта. Для персонажа на сервере установи `entity.Owner = player` и вызови `entity:BindToInstance(character, { DestroyWithInstance = true })`. Вторая настройка разрешена только серверу и уничтожает Entity при уничтожении объекта. Без неё связь можно снять через `entity:UnbindInstance()`.
 
-[InstanceBinding](src/InstanceBinding.luau) и [InstanceReference](src/InstanceReference.luau) используют CollectionService и ID. `entity:GetInstanceId()` может сохраняться, пока `entity:GetInstance()` возвращает nil. На клиенте обработай обе очередности появления модели и Entity. Подпишись на `InstanceAdded(instance)` и `InstanceRemoved(instance)`, затем проверь текущую ссылку. При выгрузке освободи эффекты и ввод, при возврате подключи их заново. `BindingChanged` сообщает об изменении привязки без аргументов.
+[InstanceBinding](src/shared/InstanceBinding.luau) и [InstanceReference](src/shared/InstanceReference.luau) используют CollectionService и ID. `entity:GetInstanceId()` может сохраняться, пока `entity:GetInstance()` возвращает nil. На клиенте обработай обе очередности появления модели и Entity. Подпишись на `InstanceAdded(instance)` и `InstanceRemoved(instance)`, затем проверь текущую ссылку. При выгрузке освободи эффекты и ввод, при возврате подключи их заново. `BindingChanged` сообщает об изменении привязки без аргументов.
 
 Для попадания по детали вызови `world:GetEntityByInstance(part, true)`, чтобы проверить также предков. Без второго аргумента поиск точный. Возможен nil. Одна модель может быть привязана только к одной Entity в пределах мира.
 
 ## Системы
 
-[Systems](src/Systems.luau) доступен через `Sylith.Systems`. Зарегистрируй обработчик один раз на стороне. Он получает каждый запущенный экземпляр конкретного определения во всех мирах этой стороны, включая разные ключи. Для ограничения одним миром проверь `component.World`. Не запускай отдельный цикл из каждого Start.
+[Systems](src/shared/Systems.luau) доступен через `Sylith.Systems`. Зарегистрируй обработчик один раз на стороне. Он получает каждый запущенный экземпляр конкретного определения во всех мирах этой стороны, включая разные ключи. Для ограничения одним миром проверь `component.World`. Не запускай отдельный цикл из каждого Start.
 
 ```lua
 const Systems = require(ReplicatedStorage.Packages.Sylith).Systems
@@ -324,9 +324,9 @@ world.Destroying:Connect(stop)
 
 ## Сеть
 
-Два условия публикации компонента — мир реплицируется и в шаблоне стоит `Replicated = true`. Для синхронизации состояния достаточно этих условий и регистрации определений. Поле `Network` нужно для сообщений. Удалённую Entity и её компоненты восстанавливает [ReplicationClient](src/ReplicationClient.luau). Вручную дублировать их на клиенте не нужно.
+Два условия публикации компонента — мир реплицируется и в шаблоне стоит `Replicated = true`. Для синхронизации состояния достаточно этих условий и регистрации определений. Поле `Network` нужно для сообщений. Удалённую Entity и её компоненты восстанавливает [ReplicationClient](src/client/ReplicationClient.luau). Вручную дублировать их на клиенте не нужно.
 
-[ReplicationServer](server/ReplicationServer.luau) передаёт имя, ключ, Props, снимок State и ссылки на зависимости по номерам слотов. [Replication.Copy](src/Replication.luau) допускает строки, числа, boolean, Vector2, Vector3, Color3, CFrame и простые ациклические таблицы без метатаблиц. Для каждого уровня выбери словарь со строковыми ключами или плотный массив с индекса 1. Не передавай Instance, функции, scope и сами компоненты. Не клади секретные серверные данные в реплицируемые поля.
+[ReplicationServer](src/server/ReplicationServer.luau) передаёт имя, ключ, Props, снимок State и ссылки на зависимости по номерам слотов. [Replication.Copy](src/shared/Replication.luau) допускает строки, числа, boolean, Vector2, Vector3, Color3, CFrame и простые ациклические таблицы без метатаблиц. Для каждого уровня выбери словарь со строковыми ключами или плотный массив с индекса 1. Не передавай Instance, функции, scope и сами компоненты. Не клади секретные серверные данные в реплицируемые поля.
 
 ### Контракт пакетов
 
@@ -357,7 +357,7 @@ end)
 | Клиент | `packets.RequestAbility.Send({ Slot = 1 })` | `packets.AbilityStarted.Listen(function(data) ... end)` |
 | Сервер | `packets.AbilityStarted.Send(data, player)` | `packets.RequestAbility.Listen(function(data, player) ... end)` |
 
-- [NetworkRouter](src/NetworkRouter.luau) направляет пакет в конкретный экземпляр по адресу Replica и слоту. Подписку можно снять функцией, возвращённой Listen. При очистке scope закрывается весь канал экземпляра.
+- [NetworkRouter](src/shared/NetworkRouter.luau) направляет пакет в конкретный экземпляр по адресу Replica и слоту. Подписку можно снять функцией, возвращённой Listen. При очистке scope закрывается весь канал экземпляра.
 - Для запроса от игрока назначь владельца на сервере. Роутер проверяет видимость, владельца, последовательность, интервал и валидатор. Валидатор должен быть быстрым, без ожидания. В обработчике дополнительно проверь игровое право на действие, ресурсы и кулдаун.
 - `Send` возвращает результат локальной отправки. Подтверждение действия приходит отдельным событием. Серверный Send без второго аргумента отправляет событие доступным получателям. Пакеты до подключения канала могут потеряться. Длительные изменения храни в State.
 - Для сервиса без Entity открой `contract.Server(scope)` или `contract.Client(scope)` один раз на стороне. У такого канала нет владельца Entity. Проверяй права самостоятельно и закрывай scope через Scythe.

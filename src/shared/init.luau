@@ -36,7 +36,7 @@ const localWorlds: { [string]: GameWorld } = {}
 const mirrors: { [string]: GameWorld } = {}
 
 const Sylith = {
-	Version = "0.1.0",
+	Version = "0.1.1",
 	Systems = require(script.Systems),
 	Network = require(script.Network),
 	WorldAdded = Signal.new() :: Signal.Signal<string, GameWorld>,

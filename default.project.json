@@ -1,6 +1,9 @@
 {
   "name": "Sylith",
   "tree": {
-    "$path": "src"
+    "$path": "src/shared",
+    "ReplicationClient": {
+      "$path": "src/client/ReplicationClient.luau"
+    }
   }
 }

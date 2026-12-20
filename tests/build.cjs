@@ -3,7 +3,7 @@ const { execFileSync } = require("node:child_process");
 
 const manifest = require("../package.json");
 const version = fs.readFileSync("wally.toml", "utf8").match(/^version = "(.+)"$/m)?.[1];
-if (version !== manifest.version || !fs.readFileSync("src/init.luau", "utf8").includes('Version = "' + version + '"')) {
+if (version !== manifest.version || !fs.readFileSync("src/shared/init.luau", "utf8").includes('Version = "' + version + '"')) {
     throw new Error("Version mismatch between package.json, wally.toml and Sylith.Version");
 }
 
@@ -32,7 +32,7 @@ const project = {
             Shared: { $className: "Folder", features: fixtures("shared") }
         },
         ServerScriptService: {
-            SylithServer: { $path: "server" },
+            SylithServer: { $path: "src/server" },
             features: fixtures("server"),
             Tests: runner("server", suites)
         },
