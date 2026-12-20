@@ -1,0 +1,9 @@
+{
+  "name": "sylith",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "deps": "wally install && node tests/build.cjs --types",
+    "test": "node tests/build.cjs"
+  }
+}

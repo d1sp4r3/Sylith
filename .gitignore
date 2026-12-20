@@ -1,0 +1,6 @@
+/Packages/
+/target/
+/sourcemap.json
+*.rbxl*
+*.rbxm*
+/tests.project.json

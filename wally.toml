@@ -1,0 +1,11 @@
+[package]
+name = "d1sp4r3/sylith"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+[dependencies]
+Replica = "ophidiedev/replica@0.2.0"
+Scythe = "synttx/scythe@1.2.2"
+Signal = "stravant/goodsignal@0.3.1"
+ByteNetMax = "elitriare/bytenet-max@0.2.7"
