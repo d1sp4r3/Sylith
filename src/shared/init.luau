@@ -16,6 +16,7 @@
 	Client mirrors are read-only. Send requests via self.Root.Network.Packets.
 ]]
 
+const Scythe = require(script.Parent.Scythe)
 const Component = require(script.Component)
 const Entity = require(script.Entity)
 
@@ -24,7 +25,15 @@ const Signal = require(script.Parent.Signal)
 const isServer = game:GetService("RunService"):IsServer()
 
 export type State<T> = Component.State<T>
-export type GameWorld = World.World<Entity.Entity>
+export type Entity = Entity.Entity
+export type World = World.World<Entity>
+export type GameWorld = World
+export type Context = Entity.Context
+export type Scope = Scythe.Scope
+export type Self<TState, TMethods, TPrivate = {}> = setmetatable<{
+	read Root: Context,
+	read State: State<TState>,
+} & TPrivate, { __index: TMethods }>
 
 type Recipients = Player | { Player }
 export type WorldOptions = {
@@ -36,8 +45,9 @@ const localWorlds: { [string]: GameWorld } = {}
 const mirrors: { [string]: GameWorld } = {}
 
 const Sylith = {
-	Version = "0.1.1",
+	Version = "0.2.0",
 	Systems = require(script.Systems),
+	InstanceReference = require(script.InstanceReference),
 	Network = require(script.Network),
 	WorldAdded = Signal.new() :: Signal.Signal<string, GameWorld>,
 	WorldRemoved = Signal.new() :: Signal.Signal<string, GameWorld>,

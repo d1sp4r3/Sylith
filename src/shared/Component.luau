@@ -252,7 +252,14 @@ type function CreateInstance(input: type, extension: type)
 	end
 
 	const props = Props(configuration)
-	result:setproperty(types.singleton("Props"), props)
+	const replicated = configuration:readproperty(types.singleton("Replicated"))
+	const mayMirror = replicated
+		and not replicated:issubtypeof(types.singleton(false))
+		and not configuration:readproperty(types.singleton("Server"))
+	result:setproperty(
+		types.singleton("Props"),
+		if mayMirror then types.unionof(props, types.singleton(nil)) else props
+	)
 
 	local state = types.singleton(nil)
 	if const createState = configuration:readproperty(types.singleton("CreateState")) then

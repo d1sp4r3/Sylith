@@ -22,7 +22,10 @@ end
 const world = assert(Sylith.GetWorld("Main"), "Missing replicated world")
 if RunService:IsServer() then
 	const Health = require(game:GetService("ServerScriptService").features.components.Health.HealthComponent)
-	const health = world:CreateEntity():AddComponent(Health)
+	const props: { Target: Instance, Callback: () -> (), Private: string } =
+		{ Target = workspace, Callback = function() end, Private = "server only" }
+	const health = world:CreateEntity():AddComponent(Health, { Props = props })
+	assert(health.Props == props, "Local props lost")
 	health.Server:TakeDamage(25)
 else
 	const template = require(ReplicatedStorage.Shared.features.components.Health.Health)
@@ -32,6 +35,7 @@ else
 		const entity = world:GetEntity(1)
 		const health = entity and entity:GetComponent(Health)
 		if health and health.State.Current() == 75 then
+			assert(health.Props == nil, "Server props leaked")
 			assert(not pcall(function()
 				health.State.Current(100)
 			end), "Client modified replicated health")

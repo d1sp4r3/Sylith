@@ -5,7 +5,7 @@ const Replication = { Token = "ECFEntity", WorldToken = "ECFWorld" }
 export type Record = {
 	Name: string,
 	Key: string,
-	Props: unknown,
+
 	State: unknown,
 	Dependencies: { [string]: string }?,
 }

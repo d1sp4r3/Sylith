@@ -66,7 +66,7 @@ export type Entity = typeof(setmetatable({} :: EntityData, Entity))
 
 export type BindOptions = InstanceBinding.Options
 
-type Context = {
+export type Context = {
 	read Scope: Scythe.Scope,
 	Entity: Entity,
 	World: World.World<Entity>,

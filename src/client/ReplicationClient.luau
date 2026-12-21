@@ -58,7 +58,7 @@ const function mount(
 	}
 	const options: { [string]: unknown } = {
 		Key = record.Key,
-		Props = Replication.Copy(record.Props),
+
 		Dependencies = dependencies,
 		_initialState = record.State,
 		_address = { Id = replicaId, Slot = assert(tonumber(slot), "Invalid component slot") },

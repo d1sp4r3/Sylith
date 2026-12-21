@@ -29,7 +29,7 @@ type Root = {
 	Name: string,
 	Key: string,
 	State: unknown,
-	Props: unknown,
+
 	Dependencies: { [string]: unknown }?,
 }
 
@@ -97,7 +97,7 @@ const function track(
 			Name = root.Name,
 			Key = root.Key,
 			State = if root.State then Replication.Copy(State.Snapshot(root.State)) else nil,
-			Props = Replication.Copy(root.Props),
+
 			Dependencies = slots,
 		}
 		sequence += 1

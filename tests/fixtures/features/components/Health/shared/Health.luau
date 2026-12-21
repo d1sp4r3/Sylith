@@ -8,7 +8,7 @@ return ECF.Define({
 	Name = "Health",
 	Shared = HealthShared,
 	Replicated = true,
-	CreateState = function(): HealthShared.State
+	CreateState = function(_props: { Target: Instance, Callback: () -> (), Private: string }?): HealthShared.State
 		return { Current = 100, Maximum = 100 }
 	end,
 })

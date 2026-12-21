@@ -21,6 +21,7 @@ type Watch = {
 type Listener = (Instance?) -> ()
 
 const sources: { [Instance]: Source } = {}
+const byId: { [string]: Instance } = {}
 const watches: { [Instance]: Watch } = {}
 const candidates: { [string]: { [Instance]: boolean } } = {}
 const listeners: { [string]: { [Listener]: boolean? } } = {}
@@ -28,6 +29,10 @@ const listeners: { [string]: { [Listener]: boolean? } } = {}
 -- A clone can briefly carry its original's tag and ID. Never guess which
 -- object is the right one while the ID is ambiguous.
 const function resolve(instanceId: string): Instance?
+	const source = byId[instanceId]
+	if source then
+		return if source:IsDescendantOf(game) then source else nil
+	end
 	const group = candidates[instanceId]
 	if group then
 		const first = next(group)
@@ -151,6 +156,7 @@ function InstanceReference.Acquire(instance: Instance): string
 		return existing.instanceId
 	end
 	const instanceId = HttpService:GenerateGUID(false)
+	byId[instanceId] = instance
 	sources[instance] = { instanceId = instanceId, users = 1 }
 	if isServer then
 		instance:SetAttribute(ATTRIBUTE, instanceId)
@@ -161,10 +167,12 @@ end
 
 function InstanceReference.Release(instance: Instance)
 	const source = sources[instance]
+	assert(source, "Release requires an acquired Instance")
 	source.users -= 1
 	if source.users > 0 then
 		return
 	end
+	byId[source.instanceId] = nil
 	sources[instance] = nil
 	if isServer and instance:GetAttribute(ATTRIBUTE) == source.instanceId then
 		instance:SetAttribute(ATTRIBUTE, nil)
