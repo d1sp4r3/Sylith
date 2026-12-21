@@ -30,8 +30,8 @@ export type World = World.World<Entity>
 export type GameWorld = World
 export type Context = Entity.Context
 export type Scope = Scythe.Scope
-export type Self<TState, TMethods, TPrivate = {}> = setmetatable<{
-	read Root: Context,
+export type Self<TState, TMethods, TPrivate = {}, TProps = unknown> = setmetatable<{
+	read Root: Context & { read Props: TProps },
 	read State: State<TState>,
 } & TPrivate, { __index: TMethods }>
 
@@ -45,7 +45,7 @@ const localWorlds: { [string]: GameWorld } = {}
 const mirrors: { [string]: GameWorld } = {}
 
 const Sylith = {
-	Version = "0.2.0",
+	Version = "0.2.1",
 	Systems = require(script.Systems),
 	InstanceReference = require(script.InstanceReference),
 	Network = require(script.Network),

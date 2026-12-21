@@ -27,7 +27,7 @@ const Level = Sylith.Define({
 }):Bind()
 
 return function()
-	assert(Sylith.Version == "0.2.0", "Unexpected package version")
+	assert(Sylith.Version == "0.2.1", "Unexpected package version")
 	const options: Sylith.WorldOptions = { Replicate = false }
 	const world: Sylith.GameWorld = Sylith.CreateWorld("SylithEntryTest", options)
 	assert(Sylith.GetWorld("SylithEntryTest") == world, "World registry mismatch")
